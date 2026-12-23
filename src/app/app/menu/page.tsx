@@ -24,7 +24,7 @@ export default async function MenuPage() {
         title={t("menuEditor.title")}
         subtitle={`${t("menuEditor.itemsN", { n: num(menu.items.length) })} · ${t("menuEditor.categories")}: ${num(menu.categories.length)}`}
       />
-      <MenuEditor menu={menu} library={ART_LIBRARY} artKeys={artKeys} theme={restaurant.theme} />
+      <MenuEditor menu={menu} library={ART_LIBRARY} artKeys={artKeys} theme={restaurant.theme} restaurantId={restaurant.id} isDemo={restaurant.isDemo} />
     </>
   );
 }

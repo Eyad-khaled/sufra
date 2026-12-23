@@ -123,6 +123,7 @@ export const getMenu = async (restaurantId: string): Promise<Menu> => {
       descAr: row.desc_ar,
       price: row.price,
       art: (row.art as ArtSpec | null) ?? null,
+      photo: row.photo,
       tint: row.tint,
       tags: Array.isArray(row.tags) ? row.tags.filter(isTag) : [],
       available: row.available,

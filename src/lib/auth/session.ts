@@ -8,7 +8,8 @@ const RESTAURANT_COOKIE = "sufra_restaurant";
 
 export type Role = "owner" | "manager" | "kitchen" | "waiter";
 
-export type User = { id: string; email: string; name: string };
+/** `anonymous` is a device that joined by invite link, with no email or password. */
+export type User = { id: string; email: string; name: string; anonymous: boolean };
 
 export type Membership = { restaurantId: string; slug: string; nameEn: string; nameAr: string; role: Role };
 
@@ -25,7 +26,12 @@ export const getUser = cache(async (): Promise<User | null> => {
   if (!claims?.sub) return null;
   const metadata = (claims.user_metadata ?? {}) as { name?: unknown };
   const email = typeof claims.email === "string" ? claims.email : "";
-  return { id: claims.sub, email, name: typeof metadata.name === "string" && metadata.name ? metadata.name : email.split("@")[0] ?? "" };
+  return {
+    id: claims.sub,
+    email,
+    name: typeof metadata.name === "string" && metadata.name ? metadata.name : email.split("@")[0] ?? "",
+    anonymous: claims.is_anonymous === true,
+  };
 });
 
 export const getMemberships = cache(async (userId: string): Promise<Membership[]> => {

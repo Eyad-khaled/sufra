@@ -27,6 +27,7 @@ const ICONS: Record<string, string> = {
   tables: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM18 18h2v2h-2z",
   brand: "M12 3a9 9 0 100 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 004-4c0-4.4-4-8-9-8zM7.5 11a1 1 0 100-2 1 1 0 000 2zM12 7.5a1 1 0 100-2 1 1 0 000 2zM16.5 11a1 1 0 100-2 1 1 0 000 2z",
   settings: "M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z",
+  staff: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3.5a4 4 0 010 7.5M18 14a6 6 0 014 7",
   kitchen: "M4 10h16v3a8 8 0 01-16 0zM8 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2M16 6c0-1 1-1 1-2",
   floor: "M12 4a2 2 0 012 2v.3A7 7 0 0119 13H5a7 7 0 015-6.7V6a2 2 0 012-2zM3 17h18",
   guest: "M8 2.5h8a2 2 0 012 2v15a2 2 0 01-2 2H8a2 2 0 01-2-2v-15a2 2 0 012-2zM10.5 18.5h3",
@@ -43,6 +44,7 @@ const NAV: { href: string; key: MessageKey; icon: string }[] = [
   { href: "/app/orders", key: "app.orders", icon: "orders" },
   { href: "/app/menu", key: "app.menu", icon: "menu" },
   { href: "/app/tables", key: "app.tables", icon: "tables" },
+  { href: "/app/staff", key: "app.staff", icon: "staff" },
   { href: "/app/brand", key: "app.brand", icon: "brand" },
   { href: "/app/settings", key: "app.settings", icon: "settings" },
 ];

@@ -12,7 +12,7 @@ import { resolveRequest, setOrderStatus, settleTable } from "@/lib/staff-actions
 import { StaffBar } from "./StaffBar";
 import { useNow, useStaffLive } from "./use-staff-live";
 
-type FloorViewProps = { locale: Locale; arabicDigits: boolean; restaurantName: string; role: Role; initial: StaffSnapshot };
+type FloorViewProps = { locale: Locale; arabicDigits: boolean; restaurantName: string; role: Role; device: boolean; initial: StaffSnapshot };
 
 export const FloorView = (props: FloorViewProps) => (
   <I18nProvider locale={props.locale} arabicDigits={props.arabicDigits}>
@@ -30,7 +30,7 @@ const STATE_STYLE: Record<TableState, string> = {
   bill: "bg-ember text-cream",
 };
 
-const Floor = ({ restaurantName, role, initial }: FloorViewProps) => {
+const Floor = ({ restaurantName, role, device, initial }: FloorViewProps) => {
   const { t, num, money, pick, dir, time } = useI18n();
   const { snapshot, setSnapshot, refresh, status } = useStaffLive(initial);
   const [openTable, setOpenTable] = useState<string | null>(null);
@@ -113,7 +113,7 @@ const Floor = ({ restaurantName, role, initial }: FloorViewProps) => {
 
   return (
     <div dir={dir} className="flex min-h-dvh flex-col bg-paper">
-      <StaffBar title={t("floor.title")} restaurantName={restaurantName} role={role} status={status} tone="light" />
+      <StaffBar title={t("floor.title")} restaurantName={restaurantName} role={role} device={device} status={status} tone="light" />
 
       <main className="grid flex-1 gap-5 p-4 md:grid-cols-[minmax(18rem,24rem)_1fr] md:p-6">
         <section aria-labelledby="tasks" className="md:sticky md:top-4 md:self-start">

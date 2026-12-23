@@ -37,6 +37,7 @@ const fries: MenuItem = {
   descAr: "",
   price: 9500,
   art: null,
+  photo: null,
   tint: null,
   tags: [],
   available: true,

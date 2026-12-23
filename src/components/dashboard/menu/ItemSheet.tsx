@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import clsx from "clsx";
 import { ProductArt } from "@/components/art/ProductArt";
 import { MenuItemTile } from "@/components/guest/MenuItemTile";
@@ -11,6 +11,8 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { ITEM_TAGS, type ItemTag, type Menu, type MenuItem } from "@/lib/menu/types";
 import { toMinor } from "@/lib/money";
 import { deleteItem, saveItem } from "@/lib/owner-actions";
+import { newPhotoPath, PHOTO_BUCKET, photoUrl, preparePhoto } from "@/lib/photos";
+import { supabaseBrowser } from "@/lib/supabase/browser";
 import { themeVars, type Theme } from "@/lib/theme";
 import { ruleKey } from "./rules";
 
@@ -25,6 +27,7 @@ export type ItemDraft = {
   tags: ItemTag[];
   artKey: string | null;
   tint: string | null;
+  photo: string | null;
   groupIds: string[];
   available: boolean;
 };
@@ -33,13 +36,24 @@ const SWATCHES = ["#ffc21a", "#ffe08a", "#e3261b", "#f6d2c4", "#fff8e7", "#dfe8d
 
 const ERRORS: Record<string, MessageKey> = { name: "menuEditor.error.name", price: "menuEditor.error.price", category: "menuEditor.error.generic" };
 
-type ItemSheetProps = { draft: ItemDraft; menu: Menu; library: ArtEntry[]; theme: Theme; onDone: () => void };
+type ItemSheetProps = { draft: ItemDraft; menu: Menu; library: ArtEntry[]; theme: Theme; restaurantId: string; isDemo: boolean; onDone: () => void };
 
-export const ItemSheet = ({ draft, menu, library, theme, onDone }: ItemSheetProps) => {
+export const ItemSheet = ({ draft, menu, library, theme, restaurantId, isDemo, onDone }: ItemSheetProps) => {
   const { t, pick, num, dir } = useI18n();
   const [form, setForm] = useState(draft);
   const [error, setError] = useState<MessageKey | null>(null);
   const [pending, startTransition] = useTransition();
+  // Photos uploaded while this sheet is open. Whatever isn't saved gets deleted, so storage holds no orphans.
+  const uploads = useRef<string[]>([]);
+  const discardUploads = (keep: string | null) => {
+    const unused = uploads.current.filter((path) => path !== keep);
+    uploads.current = [];
+    if (unused.length) void supabaseBrowser().storage.from(PHOTO_BUCKET).remove(unused);
+  };
+  const close = () => {
+    discardUploads(null);
+    onDone();
+  };
   const set = <K extends keyof ItemDraft>(key: K, value: ItemDraft[K]) => setForm((current) => ({ ...current, [key]: value }));
   const art = library.find((entry) => entry.key === form.artKey)?.art ?? null;
   const groups = Object.values(menu.groups);
@@ -53,6 +67,7 @@ export const ItemSheet = ({ draft, menu, library, theme, onDone }: ItemSheetProp
     descAr: form.descAr,
     price: Number.isFinite(toMinor(form.price)) ? toMinor(form.price) : 0,
     art,
+    photo: form.photo,
     tint: form.tint,
     tags: form.tags,
     available: true,
@@ -64,8 +79,10 @@ export const ItemSheet = ({ draft, menu, library, theme, onDone }: ItemSheetProp
     startTransition(async () => {
       // An empty price would read as 0; send something the server rejects instead.
       const result = await saveItem({ ...form, price: form.price.trim() || "missing" });
-      if (result.ok) onDone();
-      else setError(ERRORS[result.error] ?? "menuEditor.error.generic");
+      if (result.ok) {
+        discardUploads(form.photo);
+        onDone();
+      } else setError(ERRORS[result.error] ?? "menuEditor.error.generic");
     });
   };
 
@@ -73,7 +90,7 @@ export const ItemSheet = ({ draft, menu, library, theme, onDone }: ItemSheetProp
     if (!form.id || !window.confirm(t("menuEditor.deleteConfirm", { name: pick(form.nameEn, form.nameAr) }))) return;
     startTransition(async () => {
       const result = await deleteItem(form.id!);
-      if (result.ok) onDone();
+      if (result.ok) close();
       else setError("menuEditor.error.generic");
     });
   };
@@ -89,7 +106,7 @@ export const ItemSheet = ({ draft, menu, library, theme, onDone }: ItemSheetProp
     >
       <header className="flex items-center justify-between border-b border-line px-6 py-4">
         <h2 className="font-display text-xl font-bold">{form.id ? t("menuEditor.editItem") : t("menuEditor.newItem")}</h2>
-        <button type="button" onClick={onDone} className="btn-ghost px-3 py-1.5">
+        <button type="button" onClick={close} className="btn-ghost px-3 py-1.5">
           {t("common.close")}
         </button>
       </header>
@@ -147,6 +164,23 @@ export const ItemSheet = ({ draft, menu, library, theme, onDone }: ItemSheetProp
             })}
           </div>
         </fieldset>
+
+        {isDemo ? (
+          <fieldset>
+            <legend className="label">{t("menuEditor.photo")}</legend>
+            <p className="text-xs text-stone">{t("menuEditor.photoDemo")}</p>
+          </fieldset>
+        ) : (
+          <PhotoField
+            photo={form.photo}
+            restaurantId={restaurantId}
+            onUploaded={(path) => {
+              uploads.current.push(path);
+              set("photo", path);
+            }}
+            onRemove={() => set("photo", null)}
+          />
+        )}
 
         <fieldset>
           <legend className="label">{t("menuEditor.illustration")}</legend>
@@ -235,7 +269,7 @@ export const ItemSheet = ({ draft, menu, library, theme, onDone }: ItemSheetProp
         <p role="alert" className="flex-1 text-sm text-[#a8360f]">
           {error && t(error)}
         </p>
-        <button type="button" onClick={onDone} className="btn-outline">
+        <button type="button" onClick={close} className="btn-outline">
           {t("common.cancel")}
         </button>
         <button type="submit" disabled={pending} className="btn-primary min-w-24">
@@ -243,6 +277,84 @@ export const ItemSheet = ({ draft, menu, library, theme, onDone }: ItemSheetProp
         </button>
       </footer>
     </form>
+  );
+};
+
+type PhotoFieldProps = { photo: string | null; restaurantId: string; onUploaded: (path: string) => void; onRemove: () => void };
+
+/** Uploads straight from the browser to Storage; the item only points at it once saved. */
+const PhotoField = ({ photo, restaurantId, onUploaded, onRemove }: PhotoFieldProps) => {
+  const { t } = useI18n();
+  const input = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const upload = async (file: File) => {
+    setUploading(true);
+    setFailed(false);
+    try {
+      const blob = await preparePhoto(file);
+      const path = newPhotoPath(restaurantId);
+      const { error } = await supabaseBrowser()
+        .storage.from(PHOTO_BUCKET)
+        .upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+      if (error) throw error;
+      onUploaded(path);
+    } catch (cause) {
+      console.error(cause);
+      setFailed(true);
+    } finally {
+      setUploading(false);
+      if (input.current) input.current.value = "";
+    }
+  };
+
+  return (
+    <fieldset>
+      <legend className="label">{t("menuEditor.photo")}</legend>
+      <div className="flex items-center gap-4">
+        <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl bg-sand ring-1 ring-line">
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photoUrl(photo)} alt="" className="absolute inset-0 size-full object-cover" />
+          ) : (
+            <svg viewBox="0 0 24 24" className="absolute inset-0 m-auto size-8 text-stone" aria-hidden>
+              <path d="M4 7h3l2-2h6l2 2h3v12H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+            </svg>
+          )}
+          {uploading && <span className="absolute inset-0 animate-pulse bg-cream/70" aria-hidden />}
+        </div>
+        <div className="min-w-0 space-y-2">
+          <p className="text-xs text-stone">{t("menuEditor.photoHint")}</p>
+          <div className="flex flex-wrap gap-2">
+            <label className={clsx("btn-outline cursor-pointer px-3 py-1.5 text-xs", uploading && "pointer-events-none opacity-60")}>
+              {uploading ? t("menuEditor.photoUploading") : photo ? t("menuEditor.photoReplace") : t("menuEditor.photoUpload")}
+              <input
+                ref={input}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                disabled={uploading}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void upload(file);
+                }}
+              />
+            </label>
+            {photo && !uploading && (
+              <button type="button" onClick={onRemove} className="btn-ghost px-3 py-1.5 text-xs text-[#a8360f]">
+                {t("menuEditor.photoRemove")}
+              </button>
+            )}
+          </div>
+          {failed && (
+            <p role="alert" className="text-xs text-[#a8360f]">
+              {t("menuEditor.photoError")}
+            </p>
+          )}
+        </div>
+      </div>
+    </fieldset>
   );
 };
 

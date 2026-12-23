@@ -9,7 +9,7 @@ import { loadStaffSnapshot } from "@/lib/staff-snapshot";
 export const metadata: Metadata = { title: "Floor" };
 
 export default async function FloorPage() {
-  const { membership } = await requireStaff(["owner", "manager", "waiter"], "/floor");
+  const { user, membership } = await requireStaff(["owner", "manager", "waiter"], "/floor");
   const [restaurant, locale, initial] = await Promise.all([
     getRestaurant(membership.restaurantId),
     getLocale(),
@@ -22,6 +22,7 @@ export default async function FloorPage() {
       arabicDigits={restaurant.arabicDigits}
       restaurantName={locale === "ar" ? restaurant.nameAr : restaurant.nameEn}
       role={membership.role}
+      device={user.anonymous}
       initial={initial}
     />
   );

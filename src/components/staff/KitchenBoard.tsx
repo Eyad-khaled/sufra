@@ -20,6 +20,7 @@ type KitchenBoardProps = {
   arabicDigits: boolean;
   restaurantName: string;
   role: Role;
+  device: boolean;
   initial: StaffSnapshot;
   items: KitchenItem[];
   categories: MenuCategory[];
@@ -39,7 +40,7 @@ const COLUMNS: { status: "received" | "preparing" | "ready"; next: OrderStatus; 
 
 const SOUND_KEY = "sufra:kitchen-sound";
 
-const Board = ({ restaurantName, role, initial, items, categories }: KitchenBoardProps) => {
+const Board = ({ restaurantName, role, device, initial, items, categories }: KitchenBoardProps) => {
   const { t, num, pick, dir } = useI18n();
   const audio = useRef<AudioContext | null>(null);
   const [soundOn, setSoundOn] = useState(false);
@@ -105,7 +106,7 @@ const Board = ({ restaurantName, role, initial, items, categories }: KitchenBoar
 
   return (
     <div dir={dir} className="flex min-h-dvh flex-col bg-night text-cream">
-      <StaffBar title={t("kitchen.title")} restaurantName={restaurantName} role={role} status={status} tone="dark">
+      <StaffBar title={t("kitchen.title")} restaurantName={restaurantName} role={role} device={device} status={status} tone="dark">
         <span className="rounded-full bg-white/8 px-3 py-1 text-xs font-semibold tabular">{t("kitchen.openOrders", { n: num(kitchenOrders.length) })}</span>
         <span className="rounded-full bg-white/8 px-3 py-1 text-xs font-semibold tabular">{t("kitchen.avgWait", { n: num(avgWait) })}</span>
         <button

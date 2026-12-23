@@ -60,7 +60,8 @@ export const MenuItemTile = ({ item, layout, index, inCart, onOpen }: TileProps)
         className="menu-radius-lg group relative flex min-h-56 w-full overflow-hidden text-start transition-transform active:scale-[0.985] disabled:opacity-50"
         style={{ background: item.tint ?? "var(--m-surface)" }}
       >
-        <div className={clsx("absolute inset-y-0 flex w-[62%] items-center", flip ? "start-[-6%]" : "end-[-6%]")}>
+        {/* A photo fills the whole poster; an illustration sits to one side. */}
+        <div className={clsx("absolute inset-y-0 flex items-center", item.photo ? "inset-x-0" : ["w-[62%]", flip ? "start-[-6%]" : "end-[-6%]"])}>
           <ItemArt item={item} name={name} className={clsx("drop-shadow-xl transition-transform duration-500 group-hover:scale-105", soldOut && "grayscale")} />
         </div>
         <div className={clsx("relative z-10 flex w-[52%] flex-col justify-between p-5", flip && "ms-auto items-end text-end")}>
@@ -72,7 +73,7 @@ export const MenuItemTile = ({ item, layout, index, inCart, onOpen }: TileProps)
             {soldOut ? t("guest.soldOut") : money(item.price)}
           </span>
         </div>
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/35 to-transparent rtl:bg-gradient-to-l" style={flip ? { transform: "scaleX(-1)" } : undefined} />
+        <span aria-hidden className={clsx("absolute inset-0 bg-gradient-to-r to-transparent rtl:bg-gradient-to-l", item.photo ? "from-black/65 via-black/25" : "from-black/35")} style={flip ? { transform: "scaleX(-1)" } : undefined} />
         <InCartBadge count={inCart} />
       </button>
     );

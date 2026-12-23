@@ -9,7 +9,7 @@ import { loadStaffSnapshot } from "@/lib/staff-snapshot";
 export const metadata: Metadata = { title: "Kitchen" };
 
 export default async function KitchenPage() {
-  const { membership } = await requireStaff(["owner", "manager", "kitchen"], "/kitchen");
+  const { user, membership } = await requireStaff(["owner", "manager", "kitchen"], "/kitchen");
   const [restaurant, menu, locale, initial] = await Promise.all([
     getRestaurant(membership.restaurantId),
     getMenu(membership.restaurantId),
@@ -23,6 +23,7 @@ export default async function KitchenPage() {
       arabicDigits={restaurant.arabicDigits}
       restaurantName={locale === "ar" ? restaurant.nameAr : restaurant.nameEn}
       role={membership.role}
+      device={user.anonymous}
       items={menu.items.map(({ id, nameEn, nameAr, categoryId }) => ({ id, nameEn, nameAr, categoryId }))}
       categories={menu.categories}
       initial={initial}

@@ -17,9 +17,9 @@ import { Icon } from "./icons";
 import { ItemSheet, type ItemDraft } from "./ItemSheet";
 import { ruleKey } from "./rules";
 
-type MenuEditorProps = { menu: Menu; library: ArtEntry[]; artKeys: Record<string, string | null>; theme: Theme };
+type MenuEditorProps = { menu: Menu; library: ArtEntry[]; artKeys: Record<string, string | null>; theme: Theme; restaurantId: string; isDemo: boolean };
 
-export const MenuEditor = ({ menu, library, artKeys, theme }: MenuEditorProps) => {
+export const MenuEditor = ({ menu, library, artKeys, theme, restaurantId, isDemo }: MenuEditorProps) => {
   const { t, pick, num, money, locale } = useI18n();
   const [tab, setTab] = useState<"items" | "groups">("items");
   const [query, setQuery] = useState("");
@@ -53,10 +53,11 @@ export const MenuEditor = ({ menu, library, artKeys, theme }: MenuEditorProps) =
             tags: item.tags,
             artKey: artKeys[item.id] ?? null,
             tint: item.tint,
+            photo: item.photo,
             groupIds: item.groupIds,
             available: isAvailable(item),
           }
-        : { categoryId: categoryId ?? menu.categories[0]?.id ?? "", nameEn: "", nameAr: "", descEn: "", descAr: "", price: "", tags: [], artKey: null, tint: null, groupIds: [], available: true },
+        : { categoryId: categoryId ?? menu.categories[0]?.id ?? "", nameEn: "", nameAr: "", descEn: "", descAr: "", price: "", tags: [], artKey: null, tint: null, photo: null, groupIds: [], available: true },
     });
     setItemOpen(true);
   };
@@ -230,7 +231,7 @@ export const MenuEditor = ({ menu, library, artKeys, theme }: MenuEditorProps) =
       )}
 
       <Sheet open={itemOpen} onClose={() => setItemOpen(false)} label={t("menuEditor.editItem")} side="end" className="bg-cream sm:max-w-[34rem]">
-        {itemDraft && <ItemSheet key={itemDraft.key} draft={itemDraft.draft} menu={menu} library={library} theme={theme} onDone={() => setItemOpen(false)} />}
+        {itemDraft && <ItemSheet key={itemDraft.key} draft={itemDraft.draft} menu={menu} library={library} theme={theme} restaurantId={restaurantId} isDemo={isDemo} onDone={() => setItemOpen(false)} />}
       </Sheet>
       <Sheet open={groupOpen} onClose={() => setGroupOpen(false)} label={t("menuEditor.editGroup")} side="end" className="bg-cream sm:max-w-[34rem]">
         {groupDraft && <GroupSheet key={groupDraft.key} draft={groupDraft.draft} usedBy={groupDraft.draft.id ? usedBy(groupDraft.draft.id) : 0} onDone={() => setGroupOpen(false)} />}

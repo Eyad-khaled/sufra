@@ -14,6 +14,8 @@ type StaffBarProps = {
   title: string;
   restaurantName: string;
   role: Role;
+  /** Joined by invite link: signing out loses access for good, so ask first. */
+  device: boolean;
   status: LiveStatus;
   tone: "dark" | "light";
   children?: ReactNode;
@@ -36,7 +38,7 @@ export const LiveBadge = ({ status, tone }: { status: LiveStatus; tone: "dark" |
   );
 };
 
-export const StaffBar = ({ title, restaurantName, role, status, tone, children }: StaffBarProps) => {
+export const StaffBar = ({ title, restaurantName, role, device, status, tone, children }: StaffBarProps) => {
   const { t, locale } = useI18n();
   const links = [
     { href: "/kitchen", label: t("kitchen.title"), roles: ["owner", "manager", "kitchen"] },
@@ -73,7 +75,12 @@ export const StaffBar = ({ title, restaurantName, role, status, tone, children }
           ))}
         </nav>
         <LocaleSwitch locale={locale} className={tone === "dark" ? "text-cream/80 hover:bg-white/8" : ""} />
-        <form action={logout}>
+        <form
+          action={logout}
+          onSubmit={(event) => {
+            if (device && !window.confirm(t("staff.signOutDevice"))) event.preventDefault();
+          }}
+        >
           <button type="submit" className={clsx("rounded-full px-3 py-1.5 text-sm", tone === "dark" ? "text-cream/60 hover:bg-white/8" : "text-stone hover:bg-sand")}>
             {t("common.signOut")}
           </button>

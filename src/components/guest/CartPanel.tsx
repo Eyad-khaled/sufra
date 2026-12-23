@@ -96,7 +96,7 @@ export const CartPanel = ({ cart, restaurant, savedIdentity, submitting, error, 
             <ul className="menu-line divide-y border-y" style={{ borderColor: "inherit" }}>
               {cart.lines.map(({ line, item, unitPrice, options, soldOut }) => (
                 <li key={line.key} className={clsx("menu-line flex gap-3 py-3.5", soldOut && "opacity-50")}>
-                  <div className="size-14 shrink-0 overflow-hidden rounded-xl p-1" style={{ background: item.tint ?? "var(--m-surface)" }}>
+                  <div className="relative size-14 shrink-0 overflow-hidden rounded-xl p-1" style={{ background: item.tint ?? "var(--m-surface)" }}>
                     <ItemArt item={item} name={pick(item.nameEn, item.nameAr)} />
                   </div>
                   <div className="min-w-0 flex-1">

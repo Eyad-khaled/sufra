@@ -9,6 +9,7 @@ import { toMinor } from "@/lib/money";
 import { supabaseServer } from "@/lib/supabase/server";
 import { parseTheme, type Theme } from "@/lib/theme";
 import { ART_LIBRARY } from "@/lib/art/library";
+import { isOwnPhotoPath, PHOTO_BUCKET } from "@/lib/photos";
 
 type Result = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -44,6 +45,11 @@ const owns = async (db: Db, table: "categories" | "items" | "option_groups" | "d
 const nextSort = async (db: Db, table: "categories" | "dining_tables", restaurantId: string) => {
   const { data } = await db.from(table).select("sort").eq("restaurant_id", restaurantId).order("sort", { ascending: false }).limit(1);
   return (data?.[0]?.sort ?? -1) + 1;
+};
+
+const removePhoto = async (db: Db, path: string) => {
+  const { error } = await db.storage.from(PHOTO_BUCKET).remove([path]);
+  if (error) console.error(error.message);
 };
 
 /* ------------------------------- Categories ------------------------------ */
@@ -113,6 +119,7 @@ export type ItemInput = {
   tags: string[];
   artKey: string | null;
   tint: string | null;
+  photo: string | null;
   groupIds: string[];
   available: boolean;
 };
@@ -136,6 +143,7 @@ export const saveItem = async (input: ItemInput): Promise<Result> => {
   const tags = input.tags.filter((tag): tag is ItemTag => (ITEM_TAGS as readonly string[]).includes(tag));
   const art = input.artKey ? ART_LIBRARY.find((entry) => entry.key === input.artKey)?.art ?? null : null;
   const tint = input.tint && /^#[0-9a-f]{6}$/i.test(input.tint) ? input.tint : null;
+  const photo = typeof input.photo === "string" && isOwnPhotoPath(input.photo, restaurantId) ? input.photo : null;
   const fields = {
     category_id: input.categoryId,
     name_en: nameEn || nameAr,
@@ -144,6 +152,7 @@ export const saveItem = async (input: ItemInput): Promise<Result> => {
     desc_ar: text(input.descAr, 240),
     price,
     art,
+    photo,
     tint,
     tags,
     available: Boolean(input.available),
@@ -151,8 +160,11 @@ export const saveItem = async (input: ItemInput): Promise<Result> => {
 
   let id = input.id;
   if (id) {
+    const { data: before } = await db.from("items").select("photo").eq("id", id).eq("restaurant_id", restaurantId).maybeSingle();
     const { data, error } = await db.from("items").update(fields).eq("id", id).eq("restaurant_id", restaurantId).select("id");
     if (error || !data?.length) return fail(error, "not-found");
+    // The replaced photo is no longer shown anywhere.
+    if (before?.photo && before.photo !== photo) await removePhoto(db, before.photo);
   } else {
     const { data: last } = await db
       .from("items")
@@ -181,8 +193,9 @@ export const saveItem = async (input: ItemInput): Promise<Result> => {
 
 export const deleteItem = async (id: string): Promise<Result> => {
   const { db, restaurantId } = await manager();
-  const { data, error } = await db.from("items").delete().eq("id", id).eq("restaurant_id", restaurantId).select("id");
+  const { data, error } = await db.from("items").delete().eq("id", id).eq("restaurant_id", restaurantId).select("id, photo");
   if (error || !data?.length) return fail(error, "not-found");
+  if (data[0]?.photo) await removePhoto(db, data[0].photo);
   revalidatePath("/app/menu");
   return { ok: true };
 };

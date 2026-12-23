@@ -56,6 +56,7 @@ export type Database = {
           id: string;
           name_ar: string;
           name_en: string;
+          photo: string | null;
           price: number;
           restaurant_id: string;
           seq: number;
@@ -73,6 +74,7 @@ export type Database = {
           id?: string;
           name_ar: string;
           name_en: string;
+          photo?: string | null;
           price: number;
           restaurant_id: string;
           seq?: never;
@@ -89,6 +91,7 @@ export type Database = {
           id?: string;
           name_ar?: string;
           name_en?: string;
+          photo?: string | null;
           price?: number;
           restaurant_id?: string;
           seq?: never;
@@ -102,10 +105,10 @@ export type Database = {
         ];
       };
       memberships: {
-        Row: { restaurant_id: string; role: string; user_id: string };
+        Row: { joined_at: number; restaurant_id: string; role: string; user_id: string };
         ComputedFields: never;
-        Insert: { restaurant_id: string; role: string; user_id: string };
-        Update: { restaurant_id?: string; role?: string; user_id?: string };
+        Insert: { joined_at?: number; restaurant_id: string; role: string; user_id: string };
+        Update: { joined_at?: number; restaurant_id?: string; role?: string; user_id?: string };
         Relationships: [
           { foreignKeyName: "memberships_restaurant_id_fkey"; columns: ["restaurant_id"]; isOneToOne: false; referencedRelation: "restaurants"; referencedColumns: ["id"] },
         ];
@@ -319,9 +322,20 @@ export type Database = {
           { foreignKeyName: "service_requests_table_id_fkey"; columns: ["table_id"]; isOneToOne: false; referencedRelation: "dining_tables"; referencedColumns: ["id"] },
         ];
       };
+      staff_invites: {
+        Row: { code: string; created_at: number; created_by: string | null; expires_at: number; label: string; restaurant_id: string; role: string };
+        ComputedFields: never;
+        Insert: { code?: string; created_at?: number; created_by?: string | null; expires_at: number; label?: string; restaurant_id: string; role: string };
+        Update: { code?: string; created_at?: number; created_by?: string | null; expires_at?: number; label?: string; restaurant_id?: string; role?: string };
+        Relationships: [
+          { foreignKeyName: "staff_invites_restaurant_id_fkey"; columns: ["restaurant_id"]; isOneToOne: false; referencedRelation: "restaurants"; referencedColumns: ["id"] },
+        ];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
+      accept_staff_invite: { Args: { p_code: string }; Returns: { restaurant_id: string; role: string }[] };
+      create_staff_invite: { Args: { p_label: string; p_restaurant: string; p_role: string }; Returns: string };
       create_restaurant: {
         Args: { p_menu: Json; p_name_ar: string; p_name_en: string; p_slug: string; p_tables: number; p_theme: Json };
         Returns: string;
@@ -336,13 +350,23 @@ export type Database = {
         Args: { p_lines: Json; p_name: string; p_note: string; p_phone: string; p_session: string; p_token: string };
         Returns: Json;
       };
+      remove_staff: { Args: { p_restaurant: string; p_user: string }; Returns: string };
       request_service: { Args: { p_kind: string; p_token: string }; Returns: boolean };
       reset_demo: { Args: { p_restaurant: string }; Returns: boolean };
       resolve_request: { Args: { p_request: string }; Returns: string };
       restaurant_analytics: { Args: { p_restaurant: string }; Returns: Json };
+      revoke_staff_invite: { Args: { p_code: string }; Returns: boolean };
       set_item_available: { Args: { p_available: boolean; p_item: string }; Returns: string };
       set_order_status: { Args: { p_order: string; p_status: string }; Returns: string };
       settle_table: { Args: { p_table: string }; Returns: string };
+      staff_invite_info: {
+        Args: { p_code: string };
+        Returns: { label: string; name_ar: string; name_en: string; restaurant_id: string; role: string }[];
+      };
+      staff_members: {
+        Args: { p_restaurant: string };
+        Returns: { anonymous: boolean; email: string; joined_at: number; name: string; role: string; user_id: string }[];
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

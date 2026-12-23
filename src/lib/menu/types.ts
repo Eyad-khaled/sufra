@@ -26,6 +26,8 @@ export type MenuItem = {
   descAr: string;
   price: number;
   art: ArtSpec | null;
+  /** Storage path of a real photo; shown instead of the illustration. */
+  photo: string | null;
   tint: string | null;
   tags: ItemTag[];
   available: boolean;
