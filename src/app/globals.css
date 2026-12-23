@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
+
+@theme {
+  --color-ink: #17120e;
+  --color-ink-soft: #3b322b;
+  --color-paper: #f7f1e8;
+  --color-cream: #fffaf2;
+  --color-sand: #ece3d4;
+  --color-line: #e2d7c5;
+  --color-stone: #8a7d6e;
+  --color-saffron: #f2a516;
+  --color-saffron-deep: #c98207;
+  --color-ember: #d9481c;
+  --color-olive: #4d6b2f;
+  --color-dusk: #211b17;
+  --color-night: #120e0b;
+
+  --font-display: "Bricolage Grotesque Variable", "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic-display: "Cairo Variable", "Readex Pro Variable", sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-marquee-rtl: marquee-rtl 38s linear infinite;
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes marquee-rtl {
+    to { transform: translateX(50%); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink;
+  }
+
+  /* Arabic headings read better in Cairo than in a Latin display face. */
+  [dir="rtl"] .font-display {
+    font-family: var(--font-arabic-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-saffron);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--color-saffron);
+    color: var(--color-ink);
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-[transform,background-color,color,box-shadow] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary { @apply btn bg-ink text-cream hover:bg-ink-soft; }
+@utility btn-accent { @apply btn bg-saffron text-ink hover:bg-saffron-deep; }
+@utility btn-ghost { @apply btn bg-transparent text-ink hover:bg-sand; }
+@utility btn-outline { @apply btn border border-line bg-cream text-ink hover:border-ink/40; }
+
+@utility field {
+  @apply w-full rounded-xl border border-line bg-cream px-3.5 py-2.5 text-sm text-ink placeholder:text-stone/70 transition-colors focus:border-ink focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-medium tracking-wide text-stone uppercase;
+  &:where([dir="rtl"] *) { @apply tracking-normal normal-case; }
+}
+@utility card { @apply rounded-2xl border border-line bg-cream; }
+@utility tabular { font-variant-numeric: tabular-nums; }
+
+/* ---------- Textures shared by the landing page and guest themes ---------- */
+
+.tex-dots {
+  background-image: radial-gradient(color-mix(in oklab, currentColor 14%, transparent) 1.2px, transparent 1.4px);
+  background-size: 18px 18px;
+}
+.tex-lines {
+  background-image: repeating-linear-gradient(-45deg, color-mix(in oklab, currentColor 7%, transparent) 0 1px, transparent 1px 12px);
+}
+.tex-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------------------------- Guest menu theme ---------------------------- */
+
+.menu-theme {
+  --m-font: var(--m-font-latin), var(--m-font-arabic), system-ui, sans-serif;
+  background: var(--m-bg);
+  color: var(--m-ink);
+  font-family: var(--m-font);
+}
+.menu-theme[dir="rtl"] {
+  --m-font: var(--m-font-arabic), var(--m-font-latin), system-ui, sans-serif;
+}
+.menu-display {
+  font-family: var(--m-font);
+  font-weight: var(--m-display-weight);
+  letter-spacing: -0.02em;
+}
+.menu-theme[dir="rtl"] .menu-display { letter-spacing: 0; }
+.menu-surface { background: var(--m-surface); color: var(--m-ink); }
+.menu-muted { color: var(--m-muted); }
+.menu-accent { background: var(--m-accent); color: var(--m-accent-ink); }
+.menu-radius { border-radius: var(--m-radius); }
+.menu-radius-lg { border-radius: calc(var(--m-radius) * 1.4); }
+.menu-line { border-color: color-mix(in oklab, var(--m-ink) 14%, transparent); }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}
