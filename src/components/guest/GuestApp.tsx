@@ -161,6 +161,7 @@ const GuestScreen = ({ restaurant, menu, table, snapshot: initialSnapshot, saved
     if (error === "empty") return t("guest.err.empty");
     if (error === "invalid") return t("guest.err.invalid");
     if (error === "bad-table") return t("guest.badTable");
+    if (error === "not-live") return t("guest.notLiveHint");
     return t("guest.err.generic");
   };
 
@@ -202,6 +203,10 @@ const GuestScreen = ({ restaurant, menu, table, snapshot: initialSnapshot, saved
 
   const callService = async (kind: "waiter" | "bill") => {
     if (preview) return;
+    if (!restaurant.live) {
+      showToast(t("guest.notLiveHint"));
+      return;
+    }
     setSnapshot((current) => ({ ...current, requests: [...new Set([...current.requests, kind])] }));
     await requestService(table.token, kind);
     showToast(kind === "waiter" ? t("guest.waiterOnWay") : t("guest.billOnWay"));
@@ -265,6 +270,13 @@ const GuestScreen = ({ restaurant, menu, table, snapshot: initialSnapshot, saved
         <h1 className="menu-display mt-8 text-[clamp(2.6rem,13vw,3.6rem)] leading-[0.9]">{name}</h1>
         <p className="menu-muted mt-3 max-w-[30ch] text-[0.95rem] leading-snug">{pick(restaurant.taglineEn, restaurant.taglineAr)}</p>
         {savedIdentity && <p className="mt-2 text-sm font-semibold">{t("guest.hello", { name: savedIdentity.name })}</p>}
+
+        {!restaurant.live && !preview && (
+          <div className="menu-surface menu-radius mt-5 px-4 py-3 text-sm">
+            <p className="font-semibold">{t("guest.notLive")}</p>
+            <p className="menu-muted mt-0.5">{t("guest.notLiveHint")}</p>
+          </div>
+        )}
 
         <div className="mt-6 grid grid-cols-2 gap-2">
           {(["waiter", "bill"] as const).map((kind) => {

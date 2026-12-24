@@ -1,3 +1,4 @@
+import { PendingApproval } from "@/components/dashboard/PendingApproval";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { requireStaff } from "@/lib/auth/session";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -21,7 +22,10 @@ export default async function DashboardLayout({ children }: LayoutProps<"/app">)
           guestMenuHref={firstTable ? `/t/${firstTable.token}` : null}
           isDemo={restaurant.isDemo}
         />
-        <div className="min-w-0 px-4 py-6 sm:px-8 lg:py-8 print:p-0">{children}</div>
+        <div className="min-w-0 px-4 py-6 sm:px-8 lg:py-8 print:p-0">
+          {!restaurant.live && <PendingApproval locale={locale} />}
+          {children}
+        </div>
       </div>
     </I18nProvider>
   );

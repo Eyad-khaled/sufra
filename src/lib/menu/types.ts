@@ -58,6 +58,8 @@ export type RestaurantPublic = {
   servicePct: number;
   vatPct: number;
   isDemo: boolean;
+  /** Approved by the Sufra team (or a demo): guests can order. */
+  live: boolean;
 };
 
 /** Chosen option ids keyed by option group id. */

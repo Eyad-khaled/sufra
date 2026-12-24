@@ -40,6 +40,7 @@ const toRestaurant = (row: Row<"restaurants">): RestaurantPublic => ({
   servicePct: row.service_pct,
   vatPct: row.vat_pct,
   isDemo: row.is_demo,
+  live: row.is_demo || row.approved_at !== null,
 });
 
 // Restaurant profiles are public (they're what a guest sees), so no session is needed.

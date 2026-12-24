@@ -263,6 +263,7 @@ export type Database = {
           guest_identity: string;
           id: string;
           is_demo: boolean;
+          approved_at: number | null;
           name_ar: string;
           name_en: string;
           service_pct: number;
@@ -282,6 +283,7 @@ export type Database = {
           guest_identity?: string;
           id?: string;
           is_demo?: boolean;
+          approved_at?: number | null;
           name_ar: string;
           name_en: string;
           service_pct?: number;
@@ -300,6 +302,7 @@ export type Database = {
           guest_identity?: string;
           id?: string;
           is_demo?: boolean;
+          approved_at?: number | null;
           name_ar?: string;
           name_en?: string;
           service_pct?: number;
@@ -336,6 +339,15 @@ export type Database = {
     Functions: {
       accept_staff_invite: { Args: { p_code: string }; Returns: { restaurant_id: string; role: string }[] };
       create_staff_invite: { Args: { p_label: string; p_restaurant: string; p_role: string }; Returns: string };
+      admin_restaurants: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string; slug: string; name_en: string; name_ar: string; created_at: number; approved_at: number | null;
+          owner_name: string; owner_email: string | null; tables: number; items: number; orders: number;
+        }[];
+      };
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      set_restaurant_approved: { Args: { p_restaurant: string; p_approved: boolean }; Returns: string };
       create_restaurant: {
         Args: { p_menu: Json; p_name_ar: string; p_name_en: string; p_slug: string; p_tables: number; p_theme: Json };
         Returns: string;

@@ -16,7 +16,7 @@ export type PlaceOrderInput = {
 
 export type PlaceOrderResult =
   | { ok: true; orderId: string; number: number }
-  | { ok: false; error: "bad-table" | "empty" | "name" | "phone" | "invalid" | "generic" }
+  | { ok: false; error: "bad-table" | "empty" | "name" | "phone" | "invalid" | "not-live" | "generic" }
   | { ok: false; error: "unavailable"; itemIds: string[] };
 
 type PlaceOrderResponse =
@@ -53,6 +53,7 @@ export const placeOrder = async (input: PlaceOrderInput): Promise<PlaceOrderResu
     p_name: name,
     p_phone: phone,
   });
+  if (error?.message.includes("not-live")) return { ok: false, error: "not-live" };
   if (error || !data) {
     console.error("placeOrder failed", error);
     return { ok: false, error: "generic" };

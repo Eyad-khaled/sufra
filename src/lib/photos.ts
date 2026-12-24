@@ -5,7 +5,8 @@
  */
 export const PHOTO_BUCKET = "menu-photos";
 
-export const photoUrl = (path: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`;
+export const photoUrl = (path: string) =>
+  path.startsWith("demo/") ? `/${path}` : `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`;
 
 /** A path this restaurant may point an item at. Mirrors the check on items.photo. */
 export const isOwnPhotoPath = (path: string, restaurantId: string) => new RegExp(`^${restaurantId}/[a-z0-9]+\\.webp$`).test(path);

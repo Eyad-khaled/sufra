@@ -5,14 +5,27 @@
  *
  *   npm run db:gen-demo
  */
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { DEMO_PASSWORD, DEMO_USERS, GUEST_NAMES, HABBA, OOZE } from "../src/lib/db/seed-data";
+import { DEMO_PASSWORD, DEMO_USERS, GUEST_NAMES, HABBA, OOZE, type SeedRestaurant } from "../src/lib/db/seed-data";
+
+// Every demo dish has a real photo in public/demo, named after its English name
+// ("Om Ali Hand Pie" → public/demo/omalihandpie.webp). Photos: Unsplash, free licence.
+const withPhotos = (restaurant: SeedRestaurant): SeedRestaurant => ({
+  ...restaurant,
+  items: restaurant.items.map((item) => {
+    const file = `${item.en.toLowerCase().replace(/[^a-z0-9]/g, "")}.webp`;
+    if (!existsSync(path.join(import.meta.dirname, "..", "public", "demo", file))) {
+      throw new Error(`No photo for "${item.en}": add public/demo/${file}`);
+    }
+    return { ...item, photo: `demo/${file}` };
+  }),
+});
 
 const data = {
   restaurants: [
-    { ...OOZE, seed: 0.42, dailyBase: 46 },
-    { ...HABBA, seed: 0.07, dailyBase: 28 },
+    { ...withPhotos(OOZE), seed: 0.42, dailyBase: 46 },
+    { ...withPhotos(HABBA), seed: 0.07, dailyBase: 28 },
   ],
   users: DEMO_USERS,
   password: DEMO_PASSWORD,

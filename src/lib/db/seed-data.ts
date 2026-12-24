@@ -27,6 +27,8 @@ export type SeedItem = {
   tint?: string;
   /** Relative weight used when generating demo order history */
   pop?: number;
+  /** Set by scripts/gen-demo-sql.ts from public/demo/<name>.webp */
+  photo?: string;
 };
 
 export type SeedRestaurant = {
