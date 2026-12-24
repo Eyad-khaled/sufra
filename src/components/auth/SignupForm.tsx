@@ -6,6 +6,7 @@ import { signup, type AuthState } from "@/lib/auth/actions";
 import { useI18n } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { FONTS, PRESETS } from "@/lib/theme";
+import { PasswordInput } from "./PasswordInput";
 
 const STEPS: MessageKey[] = ["auth.step.you", "auth.step.place", "auth.step.look"];
 
@@ -93,7 +94,7 @@ export const SignupForm = ({ signedIn }: { signedIn: boolean }) => {
             <input className="field py-3" type="email" name="email" autoComplete="email" dir="ltr" required={!signedIn} />
           </Field>
           <Field label={t("auth.password")} hint={t("auth.passwordHint")}>
-            <input className="field py-3" type="password" name="password" autoComplete="new-password" minLength={8} dir="ltr" required={!signedIn} />
+            <PasswordInput name="password" autoComplete="new-password" minLength={8} required={!signedIn} />
           </Field>
         </fieldset>
 

@@ -26,6 +26,16 @@ export const supabaseServer = cache(async () => {
   });
 });
 
+/**
+ * For sign-up and resend only. The cookie client above always uses PKCE, whose
+ * email links work only in the browser that signed up. Here the email carries a
+ * plain one-time token that /auth/confirm can redeem on any device.
+ */
+export const supabaseEmailLinks = () =>
+  createClient<Database>(supabaseUrl(), supabaseKey(), {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+
 const globalForPublic = globalThis as unknown as { __sufraPublic?: ReturnType<typeof createClient<Database>> };
 
 /**

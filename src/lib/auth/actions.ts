@@ -4,11 +4,13 @@ import { redirect } from "next/navigation";
 import { DEMO_PASSWORD } from "@/lib/db/seed-data";
 import type { Json } from "@/lib/supabase/database.types";
 import { siteUrl } from "@/lib/supabase/env";
-import { supabaseServer } from "@/lib/supabase/server";
+import { supabaseEmailLinks, supabaseServer } from "@/lib/supabase/server";
 import { PRESETS } from "@/lib/theme";
 import { endSession, getMemberships, getUser, homeForRole, isDemoUser, setActiveRestaurant, type Role } from "./session";
 
-export type AuthState = { error?: "badLogin" | "emailTaken" | "weakPassword" | "missing" | "checkEmail" } | undefined;
+export type AuthState =
+  | { error?: "badLogin" | "emailTaken" | "weakPassword" | "missing" | "checkEmail" | "notConfirmed" | "resent" | "resendWait"; email?: string }
+  | undefined;
 
 const safeNext = (value: FormDataEntryValue | null) => {
   const next = typeof value === "string" ? value : "";
@@ -17,13 +19,23 @@ const safeNext = (value: FormDataEntryValue | null) => {
 
 export const login = async (_state: AuthState, form: FormData): Promise<AuthState> => {
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: String(form.get("email") ?? "").trim().toLowerCase(),
-    password: String(form.get("password") ?? ""),
-  });
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password: String(form.get("password") ?? "") });
+  // Supabase only says this after checking the password, so it reveals nothing to a stranger.
+  if (error?.code === "email_not_confirmed") return { error: "notConfirmed", email };
   if (error || !data.user) return { error: "badLogin" };
   const memberships = await getMemberships(data.user.id);
   redirect(safeNext(form.get("next")) ?? (memberships[0] ? homeForRole(memberships[0].role) : "/signup?step=restaurant"));
+};
+
+/** Sends the sign-up confirmation email again; each new email cancels the link in the one before. */
+export const resendConfirmation = async (_state: AuthState, form: FormData): Promise<AuthState> => {
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (!email.includes("@")) return { error: "missing" };
+  const supabase = supabaseEmailLinks();
+  const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${siteUrl()}/auth/confirm` } });
+  if (error) return { error: error.status === 429 ? "resendWait" : "missing", email };
+  return { error: "resent", email };
 };
 
 /** One-click entry into the demo restaurant as a given role. */
@@ -110,7 +122,7 @@ export const signup = async (_state: AuthState, form: FormData): Promise<AuthSta
   if (!existing && password.length < 8) return { error: "weakPassword" };
 
   if (!existing) {
-    const supabase = await supabaseServer();
+    const supabase = supabaseEmailLinks();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
