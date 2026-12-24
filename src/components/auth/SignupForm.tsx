@@ -29,11 +29,19 @@ export const SignupForm = ({ signedIn }: { signedIn: boolean }) => {
     setStep(Math.max(first, Math.min(2, target)));
   };
 
-  const next = () => {
-    const fields = stepRefs.current[shownStep]?.querySelectorAll<HTMLInputElement>("input[required]") ?? [];
+  const stepIsValid = (index: number) =>
+    [...(stepRefs.current[index]?.querySelectorAll<HTMLInputElement>("input[required]") ?? [])].every((field) => field.checkValidity());
+
+  /** Shows the browser's message on the first bad field of a step that is on screen. */
+  const reportStep = (index: number) => {
+    const fields = stepRefs.current[index]?.querySelectorAll<HTMLInputElement>("input[required]") ?? [];
     for (const field of fields) {
       if (!field.reportValidity()) return;
     }
+  };
+
+  const next = () => {
+    if (!stepIsValid(shownStep)) return reportStep(shownStep);
     goTo(shownStep + 1);
   };
 
@@ -62,11 +70,19 @@ export const SignupForm = ({ signedIn }: { signedIn: boolean }) => {
       <form
         action={action}
         className="mt-6"
+        // Hidden steps would trip the browser's own check (it can't show a message on a hidden field), so each step is checked here.
+        noValidate
         onSubmit={(event) => {
           if (shownStep < 2) {
             event.preventDefault();
             next();
+            return;
           }
+          const bad = [first, 1, 2].find((index) => !stepIsValid(index));
+          if (bad === undefined) return;
+          event.preventDefault();
+          goTo(bad);
+          setTimeout(() => reportStep(bad));
         }}
       >
         <fieldset ref={(element) => void (stepRefs.current[0] = element)} className={clsx("space-y-4", shownStep !== 0 && "hidden")} disabled={signedIn}>
