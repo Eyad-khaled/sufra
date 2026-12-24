@@ -50,6 +50,8 @@ export default async function GuestMenuPage(props: PageProps<"/t/[token]">) {
         orders: snapshot?.orders ?? [],
         requests: snapshot?.requests ?? [],
         soldOut: snapshot?.soldOut ?? menu.items.filter((item) => !item.available).map((item) => item.id),
+        canReview: snapshot?.canReview ?? false,
+        review: snapshot?.review ?? null,
       }}
     />
   );

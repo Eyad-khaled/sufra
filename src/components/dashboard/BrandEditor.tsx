@@ -187,7 +187,7 @@ export const BrandEditor = ({ restaurant, menu, table }: BrandEditorProps) => {
                 restaurant={{ ...restaurant, theme }}
                 menu={menu}
                 table={table}
-                snapshot={{ orders: [], requests: [], soldOut: [] }}
+                snapshot={{ orders: [], requests: [], soldOut: [], canReview: false, review: null }}
                 locale={locale}
                 savedIdentity={null}
                 preview={{ frame }}

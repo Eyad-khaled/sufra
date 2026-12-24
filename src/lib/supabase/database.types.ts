@@ -315,6 +315,17 @@ export type Database = {
         };
         Relationships: [];
       };
+      reviews: {
+        Row: { comment: string; created_at: number; guest_session_id: string | null; id: string; name: string | null; rating: number; restaurant_id: string; table_id: string | null; updated_at: number };
+        ComputedFields: never;
+        Insert: { comment?: string; created_at?: number; guest_session_id?: string | null; id?: string; name?: string | null; rating: number; restaurant_id: string; table_id?: string | null; updated_at?: number };
+        Update: { comment?: string; created_at?: number; guest_session_id?: string | null; id?: string; name?: string | null; rating?: number; restaurant_id?: string; table_id?: string | null; updated_at?: number };
+        Relationships: [
+          { foreignKeyName: "reviews_restaurant_id_fkey"; columns: ["restaurant_id"]; isOneToOne: false; referencedRelation: "restaurants"; referencedColumns: ["id"] },
+          { foreignKeyName: "reviews_table_id_fkey"; columns: ["table_id"]; isOneToOne: false; referencedRelation: "dining_tables"; referencedColumns: ["id"] },
+          { foreignKeyName: "reviews_guest_session_id_fkey"; columns: ["guest_session_id"]; isOneToOne: false; referencedRelation: "guest_sessions"; referencedColumns: ["id"] },
+        ];
+      };
       service_requests: {
         Row: { created_at: number; id: string; kind: string; resolved_at: number | null; restaurant_id: string; status: string; table_id: string };
         ComputedFields: never;
@@ -364,6 +375,7 @@ export type Database = {
       };
       remove_staff: { Args: { p_restaurant: string; p_user: string }; Returns: string };
       request_service: { Args: { p_kind: string; p_token: string }; Returns: boolean };
+      submit_review: { Args: { p_comment: string; p_rating: number; p_session: string; p_token: string }; Returns: string };
       reset_demo: { Args: { p_restaurant: string }; Returns: boolean };
       resolve_request: { Args: { p_request: string }; Returns: string };
       restaurant_analytics: { Args: { p_restaurant: string }; Returns: Json };

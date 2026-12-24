@@ -132,6 +132,13 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
                     )}
                   </ul>
                   <dl className="space-y-1 text-sm">
+                    {order.status !== "cancelled" && (
+                      <div className="mb-3 flex justify-end">
+                        <a href={`/receipt?order=${order.id}`} target="_blank" rel="noreferrer" className="btn-outline px-3 py-1.5 text-xs">
+                          {t("floor.printReceipt")}
+                        </a>
+                      </div>
+                    )}
                     {order.guestPhone && (
                       <div className="mb-3 flex justify-between gap-3">
                         <dt className="text-stone">{t("guest.phone")}</dt>

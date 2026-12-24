@@ -140,3 +140,8 @@
   .no-print { display: none !important; }
   body { background: white; }
 }
+
+/* Receipts: dashed rules like a till slip; narrow margins suit 80 mm printers and still work on A4. */
+.receipt-rule { border-top: 1px dashed rgb(0 0 0 / 0.45); }
+.receipt-page { page: receipt; }
+@page receipt { margin: 4mm; }

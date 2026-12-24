@@ -260,6 +260,18 @@ const Floor = ({ restaurantName, role, device, initial }: FloorViewProps) => {
                   <span>{t("floor.unpaidTotal")}</span>
                   <span className="tabular">{money(unpaid)}</span>
                 </p>
+                {unpaid > 0 ? (
+                  <a href={`/receipt?table=${selected.id}`} target="_blank" rel="noreferrer" className="btn-outline flex w-full items-center justify-center gap-2 py-3">
+                    <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
+                      <path d="M5 7V2.5h10V7M5 14.5H3.5v-6A1.5 1.5 0 015 7h10a1.5 1.5 0 011.5 1.5v6H15M5 11.5h10v6H5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                    </svg>
+                    {t("floor.printReceipt")}
+                  </a>
+                ) : (
+                  <button type="button" disabled className="btn-outline w-full py-3">
+                    {t("floor.printReceipt")}
+                  </button>
+                )}
                 <button type="button" disabled={unpaid === 0} onClick={() => settle(selected.id)} className="btn-accent w-full py-3">
                   {t("floor.markPaid")}
                 </button>

@@ -75,6 +75,19 @@ export const placeOrder = async (input: PlaceOrderInput): Promise<PlaceOrderResu
   return { ok: true, orderId: result.orderId, number: result.number };
 };
 
+/** Rate this visit. The database checks the guest really ordered at this table. */
+export const submitReview = async (token: string, rating: number, comment: string) => {
+  const stars = Math.trunc(Number(rating));
+  if (!(stars >= 1 && stars <= 5)) return { ok: false as const };
+  const { data, error } = await supabasePublic().rpc("submit_review", {
+    p_token: clip(token, 64),
+    p_session: (await guestSessionId()) ?? "",
+    p_rating: stars,
+    p_comment: clip(comment, 600),
+  });
+  return { ok: !error && data === "ok" };
+};
+
 /** Call a waiter or ask for the bill. One open request per kind per table. */
 export const requestService = async (token: string, kind: "waiter" | "bill") => {
   if (kind !== "waiter" && kind !== "bill") return { ok: false as const };

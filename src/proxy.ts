@@ -29,5 +29,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Staff areas and auth flows only: guest menus and the landing page have no session to refresh.
-  matcher: ["/app/:path*", "/kitchen/:path*", "/floor/:path*", "/login", "/signup", "/auth/:path*", "/api/staff/:path*", "/join/:path*", "/admin"],
+  matcher: ["/app/:path*", "/kitchen/:path*", "/floor/:path*", "/login", "/signup", "/auth/:path*", "/api/staff/:path*", "/join/:path*", "/admin", "/receipt"],
 };

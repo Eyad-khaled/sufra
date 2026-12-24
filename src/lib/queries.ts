@@ -246,6 +246,9 @@ export type GuestSnapshotData = {
   orders: Order[];
   requests: ("waiter" | "bill")[];
   soldOut: string[];
+  /** The guest ordered during this visit, so they may rate it. */
+  canReview: boolean;
+  review: { rating: number; comment: string } | null;
 };
 
 /** Everything a guest's screen shows besides the menu, checked against the table token. */
@@ -255,9 +258,52 @@ export const getGuestSnapshot = async (token: string, sessionId: string | null):
     orders: OrderRow[];
     requests: ("waiter" | "bill")[];
     soldOut: string[];
+    canReview?: boolean;
+    review?: { rating: number; comment: string } | null;
   } | null;
   if (!raw) return null;
-  return { session: raw.session, orders: raw.orders.map(toOrder), requests: raw.requests, soldOut: raw.soldOut };
+  return {
+    session: raw.session,
+    orders: raw.orders.map(toOrder),
+    requests: raw.requests,
+    soldOut: raw.soldOut,
+    canReview: raw.canReview ?? false,
+    review: raw.review ?? null,
+  };
+};
+
+/* -------------------------------- Receipts ------------------------------- */
+
+/** A table's open bill (served, unpaid) or one order, for printing. Staff only, through RLS. */
+export const getReceiptOrders = async (restaurantId: string, target: { tableId: string } | { orderId: string }): Promise<Order[]> => {
+  const supabase = await supabaseServer();
+  let query = supabase.from("orders").select(ORDER_SELECT).eq("restaurant_id", restaurantId);
+  query = "tableId" in target ? query.eq("table_id", target.tableId).eq("status", "served").eq("paid", false) : query.eq("id", target.orderId);
+  return unwrap(await query.order("created_at")).map(toOrder);
+};
+
+/* -------------------------------- Reviews -------------------------------- */
+
+export type Review = { id: string; name: string | null; rating: number; comment: string; createdAt: number; tableLabel: string | null };
+
+export const getReviews = async (restaurantId: string): Promise<Review[]> => {
+  const supabase = await supabaseServer();
+  const rows = unwrap(
+    await supabase
+      .from("reviews")
+      .select("id, name, rating, comment, created_at, dining_tables(label)")
+      .eq("restaurant_id", restaurantId)
+      .order("created_at", { ascending: false })
+      .limit(500),
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    rating: row.rating,
+    comment: row.comment,
+    createdAt: row.created_at,
+    tableLabel: row.dining_tables?.label ?? null,
+  }));
 };
 
 /* ------------------------------- Analytics ------------------------------ */

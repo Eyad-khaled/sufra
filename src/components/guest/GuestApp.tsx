@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import gsap from "gsap";
 import clsx from "clsx";
-import { placeOrder, requestService } from "@/app/t/[token]/actions";
+import { placeOrder, requestService, submitReview } from "@/app/t/[token]/actions";
 import type { GuestSnapshot } from "@/app/api/guest/[token]/route";
 import { Sheet } from "@/components/ui/Sheet";
 import { I18nProvider, useI18n } from "@/lib/i18n/client";
@@ -16,6 +16,7 @@ import { CartPanel, type Identity } from "./CartPanel";
 import { ItemDetail } from "./ItemDetail";
 import { MenuItemTile } from "./MenuItemTile";
 import { OrdersPanel } from "./OrdersPanel";
+import { ReviewPanel, type GuestReview } from "./ReviewPanel";
 import { useCart } from "./use-cart";
 
 export type GuestAppProps = {
@@ -46,7 +47,7 @@ const GuestScreen = ({ restaurant, menu, table, snapshot: initialSnapshot, saved
   const [snapshot, setSnapshot] = useState(initialSnapshot);
   const [activeItem, setActiveItem] = useState<MenuItem | null>(null);
   const [itemOpen, setItemOpen] = useState(false);
-  const [panel, setPanel] = useState<"cart" | "orders" | null>(null);
+  const [panel, setPanel] = useState<"cart" | "orders" | "review" | null>(null);
   const [highlightOrder, setHighlightOrder] = useState<string | null>(null);
   const [submitting, startSubmit] = useTransition();
   const [orderError, setOrderError] = useState<string | null>(null);
@@ -210,6 +211,14 @@ const GuestScreen = ({ restaurant, menu, table, snapshot: initialSnapshot, saved
     setSnapshot((current) => ({ ...current, requests: [...new Set([...current.requests, kind])] }));
     await requestService(table.token, kind);
     showToast(kind === "waiter" ? t("guest.waiterOnWay") : t("guest.billOnWay"));
+    // While the bill is on its way: a good moment to ask how the visit went.
+    if (kind === "bill" && snapshot.canReview && !snapshot.review) window.setTimeout(() => setPanel("review"), 1200);
+  };
+
+  const sendReview = async (review: GuestReview) => {
+    const result = await submitReview(table.token, review.rating, review.comment);
+    if (result.ok) setSnapshot((current) => ({ ...current, review }));
+    return result.ok;
   };
 
   const switchLocale = () => {
@@ -302,6 +311,14 @@ const GuestScreen = ({ restaurant, menu, table, snapshot: initialSnapshot, saved
             );
           })}
         </div>
+        {snapshot.canReview && !preview && (
+          <button type="button" onClick={() => setPanel("review")} className="menu-muted mt-3 flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">
+            <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
+              <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.1l-5.7 3.2 1.2-6.4-4.7-4.4 6.4-.8z" fill={snapshot.review ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+            </svg>
+            {snapshot.review ? t("review.edit") : t("review.open")}
+          </button>
+        )}
       </header>
 
       {/* Category nav + search */}
@@ -427,6 +444,12 @@ const GuestScreen = ({ restaurant, menu, table, snapshot: initialSnapshot, saved
             onSubmit={submitOrder}
             onClose={() => setPanel(null)}
           />
+        </div>
+      </Sheet>
+
+      <Sheet open={panel === "review"} onClose={() => setPanel(null)} label={t("review.title")} container={preview?.frame} className="rounded-t-[1.75rem]">
+        <div dir={dir} lang={locale} style={themeVars(restaurant.theme)} className="flex min-h-0 flex-1 flex-col">
+          {panel === "review" && <ReviewPanel initial={snapshot.review} onSubmit={sendReview} onClose={() => setPanel(null)} />}
         </div>
       </Sheet>
 
