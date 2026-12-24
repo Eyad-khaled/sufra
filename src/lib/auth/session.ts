@@ -65,6 +65,9 @@ export const setActiveRestaurant = async (restaurantId: string) => {
   (await cookies()).set(RESTAURANT_COOKIE, restaurantId, cookieOptions);
 };
 
+/** The shared demo accounts. Their sessions never stand in for a real sign-in. */
+export const isDemoUser = (user: Pick<User, "email">) => user.email.endsWith("@sufra.demo");
+
 export const endSession = async () => {
   const supabase = await supabaseServer();
   await supabase.auth.signOut();

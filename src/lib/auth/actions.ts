@@ -6,7 +6,7 @@ import type { Json } from "@/lib/supabase/database.types";
 import { siteUrl } from "@/lib/supabase/env";
 import { supabaseServer } from "@/lib/supabase/server";
 import { PRESETS } from "@/lib/theme";
-import { endSession, getMemberships, getUser, homeForRole, setActiveRestaurant, type Role } from "./session";
+import { endSession, getMemberships, getUser, homeForRole, isDemoUser, setActiveRestaurant, type Role } from "./session";
 
 export type AuthState = { error?: "badLogin" | "emailTaken" | "weakPassword" | "missing" | "checkEmail" } | undefined;
 
@@ -94,8 +94,12 @@ export const createRestaurantFor = async (pending: PendingRestaurant) => {
 
 export const signup = async (_state: AuthState, form: FormData): Promise<AuthState> => {
   // Someone already signed in without a restaurant only needs the restaurant part.
-  const current = await getUser();
-  if (current?.email.endsWith("@sufra.demo")) redirect("/app");
+  let current = await getUser();
+  if (current && isDemoUser(current)) {
+    // Leave the demo first, so the new account isn't mixed up with it.
+    await endSession();
+    current = null;
+  }
   const existing = current && (await getMemberships(current.id)).length === 0 ? current : null;
   const name = String(form.get("name") ?? "").trim().slice(0, 60);
   const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 120);

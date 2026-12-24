@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { demoLogin, login, type AuthState } from "@/lib/auth/actions";
 import { useI18n } from "@/lib/i18n/client";
 
-export const LoginForm = ({ next, demoPassword, notice }: { next: string | null; demoPassword: string; notice: "confirmFailed" | null }) => {
+export const LoginForm = ({ next, demoPassword, notice }: { next: string | null; demoPassword: string; notice: "confirmFailed" | "inDemo" | null }) => {
   const { t } = useI18n();
   const [state, action, pending] = useActionState<AuthState, FormData>(login, undefined);
 
@@ -24,7 +24,7 @@ export const LoginForm = ({ next, demoPassword, notice }: { next: string | null;
           <input className="field py-3" type="password" name="password" autoComplete="current-password" dir="ltr" required />
         </label>
         {!state?.error && notice && (
-          <p role="alert" className="rounded-xl bg-[#a8360f]/10 px-3 py-2 text-sm text-[#a8360f]">
+          <p role={notice === "inDemo" ? "status" : "alert"} className={notice === "inDemo" ? "rounded-xl bg-sand px-3 py-2 text-sm" : "rounded-xl bg-[#a8360f]/10 px-3 py-2 text-sm text-[#a8360f]"}>
             {t(`auth.${notice}`)}
           </p>
         )}
