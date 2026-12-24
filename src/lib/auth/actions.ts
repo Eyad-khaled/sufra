@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { notifyNewRestaurant } from "@/lib/notify";
 import { DEMO_PASSWORD } from "@/lib/db/seed-data";
 import type { Json } from "@/lib/supabase/database.types";
 import { siteUrl } from "@/lib/supabase/env";
@@ -101,6 +103,11 @@ export const createRestaurantFor = async (pending: PendingRestaurant) => {
   });
   if (error || !data) throw new Error(error?.message ?? "Could not create the restaurant");
   await setActiveRestaurant(data);
+  // Ping the Sufra team once the response is on its way, so sign-up never waits on it.
+  const owner = await getUser();
+  after(() =>
+    notifyNewRestaurant({ nameEn: pending.nameEn, nameAr: pending.nameAr, tables: pending.tables, ownerName: owner?.name ?? "", ownerEmail: owner?.email ?? "" }),
+  );
   return data;
 };
 

@@ -18,6 +18,8 @@ type SidebarProps = {
   memberships: Membership[];
   guestMenuHref: string | null;
   isDemo: boolean;
+  /** Restaurants waiting for approval; null hides the admin link (not on the Sufra team). */
+  adminWaiting: number | null;
 };
 
 const ICONS: Record<string, string> = {
@@ -30,6 +32,7 @@ const ICONS: Record<string, string> = {
   staff: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3.5a4 4 0 010 7.5M18 14a6 6 0 014 7",
   kitchen: "M4 10h16v3a8 8 0 01-16 0zM8 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2M16 6c0-1 1-1 1-2",
   floor: "M12 4a2 2 0 012 2v.3A7 7 0 0119 13H5a7 7 0 015-6.7V6a2 2 0 012-2zM3 17h18",
+  admin: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5",
   guest: "M8 2.5h8a2 2 0 012 2v15a2 2 0 01-2 2H8a2 2 0 01-2-2v-15a2 2 0 012-2zM10.5 18.5h3",
 };
 
@@ -49,7 +52,7 @@ const NAV: { href: string; key: MessageKey; icon: string }[] = [
   { href: "/app/settings", key: "app.settings", icon: "settings" },
 ];
 
-export const Sidebar = ({ userName, restaurantId, memberships, guestMenuHref, isDemo }: SidebarProps) => {
+export const Sidebar = ({ userName, restaurantId, memberships, guestMenuHref, isDemo, adminWaiting }: SidebarProps) => {
   const { t, locale, pick } = useI18n();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -123,6 +126,17 @@ export const Sidebar = ({ userName, restaurantId, memberships, guestMenuHref, is
               <Icon name="floor" />
               {t("app.floor")}
             </Link>
+            {adminWaiting !== null && (
+              <Link href="/admin" className={linkClass(false)}>
+                <Icon name="admin" />
+                {t("app.admin")}
+                {adminWaiting > 0 && (
+                  <span className="ms-auto rounded-full bg-saffron px-2 py-0.5 text-xs font-bold text-ink tabular" aria-label={t("app.adminWaiting", { count: adminWaiting })}>
+                    {adminWaiting}
+                  </span>
+                )}
+              </Link>
+            )}
             {guestMenuHref && (
               <a href={guestMenuHref} target="_blank" rel="noreferrer" className={linkClass(false)}>
                 <Icon name="guest" />
